@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { BookingWithService } from "@/types";
 import BookingCard from "./BookingCard";
+import { toast } from "@/components/ui/Toast";
 
 type Props = {
   bookings: BookingWithService[];
@@ -36,12 +37,19 @@ export default function BookingList({ bookings: initialBookings }: Props) {
         setBookings((prev) =>
           prev.map((b) => (b.id === id ? { ...b, status: updated.status } : b))
         );
+        toast(
+          status === "confirmed" ? "Booking confirmed" : "Booking cancelled",
+          status === "confirmed" ? "success" : "info",
+        );
       } else {
         const data = await res.json();
-        setError(data.error || "Failed to update booking. Please try again.");
+        const msg = data.error || "Failed to update booking. Please try again.";
+        setError(msg);
+        toast(msg, "error");
       }
     } catch {
       setError("Network error. Please check your connection.");
+      toast("Network error. Please check your connection.", "error");
     }
   }
 

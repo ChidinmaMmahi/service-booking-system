@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { validateBookingRequest } from "@/lib/validation";
 import { addMinutesToTime } from "@/lib/slots";
-import { buildProviderMessage, generateWhatsAppLink } from "@/lib/whatsapp";
+import { buildProviderMessage, generateWhatsAppLink, sendWhatsAppMessage } from "@/lib/whatsapp";
 
 export async function POST(request: Request) {
   try {
@@ -105,6 +105,10 @@ export async function POST(request: Request) {
     const dashboardUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/dashboard`;
     const message = buildProviderMessage(booking, service, dashboardUrl);
     const whatsappLink = generateWhatsAppLink(service.users.phone, message);
+
+    sendWhatsAppMessage(service.users.phone, message).catch((err) => {
+      console.error("Failed to send WhatsApp notification:", err);
+    });
 
     return Response.json({ ...booking, whatsappLink }, { status: 201 });
   } catch (error) {

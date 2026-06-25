@@ -101,7 +101,7 @@ export default function BookingFlow({ username, services, availability }: Props)
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6" key={step}>
       {step !== "success" && (
         <div className="mb-6 flex gap-1" role="progressbar" aria-label="Booking progress">
           {STEP_ORDER.map((s, i) => (
