@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { validateBookingRequest } from "@/lib/validation";
 import { addMinutesToTime } from "@/lib/slots";
+import { buildProviderMessage, generateWhatsAppLink } from "@/lib/whatsapp";
 
 export async function POST(request: Request) {
   try {
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
 
     const { data: service, error: serviceError } = await supabase
       .from("services")
-      .select()
+      .select("*, users(*)")
       .eq("id", serviceId)
       .eq("is_active", true)
       .single();
@@ -35,7 +36,6 @@ export async function POST(request: Request) {
 
     const endTime = addMinutesToTime(startTime, service.duration);
 
-    // Validate the booking falls within the provider's availability
     const bookingDate = new Date(date + "T00:00:00");
     const dayOfWeek = bookingDate.getDay();
 
@@ -60,7 +60,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check for overlapping bookings
     const { data: overlapping } = await supabase
       .from("bookings")
       .select()
@@ -103,7 +102,11 @@ export async function POST(request: Request) {
       );
     }
 
-    return Response.json(booking, { status: 201 });
+    const dashboardUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/dashboard`;
+    const message = buildProviderMessage(booking, service, dashboardUrl);
+    const whatsappLink = generateWhatsAppLink(service.users.phone, message);
+
+    return Response.json({ ...booking, whatsappLink }, { status: 201 });
   } catch (error) {
     console.error(error);
     return Response.json({ error: "Server error" }, { status: 500 });
