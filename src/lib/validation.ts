@@ -1,4 +1,8 @@
-import type { CreateBookingRequest, CreateAvailabilityRequest } from "@/types";
+import type {
+  CreateBookingRequest,
+  CreateAvailabilityRequest,
+  CreateServiceRequest,
+} from "@/types";
 
 export function validateBookingRequest(
   data: unknown,
@@ -23,13 +27,11 @@ export function validateBookingRequest(
     return { valid: false, error: "clientPhone is required" };
   }
 
-  // Validate date format (YYYY-MM-DD)
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
   if (!dateRegex.test(body.date as string)) {
     return { valid: false, error: "date must be in YYYY-MM-DD format" };
   }
 
-  // Validate time format (HH:MM)
   const timeRegex = /^\d{2}:\d{2}$/;
   if (!timeRegex.test(body.startTime as string)) {
     return { valid: false, error: "startTime must be in HH:MM format" };
@@ -61,9 +63,6 @@ export function validateAvailabilityRequest(
   | { valid: false; error: string } {
   const body = data as Record<string, unknown>;
 
-  if (!body.userId || typeof body.userId !== "string") {
-    return { valid: false, error: "userId is required" };
-  }
   if (body.dayOfWeek === undefined || typeof body.dayOfWeek !== "number") {
     return { valid: false, error: "dayOfWeek is required (0-6)" };
   }
@@ -86,10 +85,41 @@ export function validateAvailabilityRequest(
   return {
     valid: true,
     data: {
-      userId: body.userId as string,
       dayOfWeek: body.dayOfWeek as number,
       startTime: body.startTime as string,
       endTime: body.endTime as string,
+    },
+  };
+}
+
+export function validateServiceRequest(
+  data: unknown,
+):
+  | { valid: true; data: CreateServiceRequest }
+  | { valid: false; error: string } {
+  const body = data as Record<string, unknown>;
+
+  if (!body.name || typeof body.name !== "string" || !body.name.trim()) {
+    return { valid: false, error: "Service name is required" };
+  }
+  if (typeof body.duration !== "number" || body.duration <= 0) {
+    return {
+      valid: false,
+      error: "Duration must be a positive number (minutes)",
+    };
+  }
+  if (typeof body.price !== "number" || body.price < 0) {
+    return { valid: false, error: "Price must be a number 0 or greater" };
+  }
+
+  return {
+    valid: true,
+    data: {
+      name: body.name.trim(),
+      description:
+        typeof body.description === "string" ? body.description.trim() : "",
+      duration: body.duration,
+      price: body.price,
     },
   };
 }

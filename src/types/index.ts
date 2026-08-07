@@ -68,8 +68,14 @@ export type UpdateBookingRequest = {
 };
 
 export type CreateAvailabilityRequest = {
-  userId: string;
   dayOfWeek: number;
   startTime: string;
   endTime: string;
+};
+
+export type CreateServiceRequest = {
+  name: string;
+  description?: string;
+  duration: number;
+  price: number;
 };
