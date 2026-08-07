@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
+    "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.106.2",
     "date-fns": "^4.3.0",
     "lucide-react": "^1.16.0",

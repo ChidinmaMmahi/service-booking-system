@@ -1,10 +1,19 @@
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/server";
 
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const supabase = await createClient();
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+
+    if (!authUser) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await context.params;
     const body = await request.json();
     const { status } = body;
@@ -17,6 +26,7 @@ export async function PATCH(
       .from("bookings")
       .update({ status })
       .eq("id", id)
+      .eq("user_id", authUser.id)
       .select("*, services(*)")
       .single();
 
